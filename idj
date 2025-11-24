@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Programmable Search Engine Website</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #fafafa; padding: 30px; }
+    #results { margin-top: 2em; }
+    .result { margin-bottom: 1.5em; padding-bottom: 1em; border-bottom: 1px solid #ddd; }
+    .result-title { font-weight: bold; font-size: 1.2em; color: #337ab7; text-decoration: none; }
+    .result-link { color: #666; font-size: 0.95em; }
+    .result-snippet { margin-top: .5em; }
+  </style>
+</head>
+<body>
+  <h1>Search with Programmable Search Engine</h1>
+  <form id="search-form">
+    <input type="text" id="query" placeholder="Type your search..." size="50">
+    <button type="submit">Search</button>
+  </form>
+  <div id="results"></div>
+
+  <script>
+    // INSERT YOUR INFO HERE
+    const API_KEY = "YOUR_API_KEY";
+    const CX = "YOUR_SEARCH_ENGINE_ID";
+
+    document.getElementById("search-form").addEventListener("submit", async function(e) {
+      e.preventDefault();
+      const q = document.getElementById("query").value;
+      document.getElementById("results").innerHTML = "<em>Loading...</em>";
+      try {
+        const res = await fetch(
+          `https://www.googleapis.com/customsearch/v1?key=${API_KEY}&cx=${CX}&q=${encodeURIComponent(q)}`
+        );
+        const data = await res.json();
+        let html = "";
+        if (data.items) {
+          for (const item of data.items) {
+            html += `<div class="result">
+              <a class="result-title" href="${item.link}" target="_blank">${item.title}</a><br>
+              <span class="result-link">${item.link}</span>
+              <div class="result-snippet">${item.snippet}</div>
+            </div>`;
+          }
+        } else {
+          html = "<em>No results found.</em>";
+        }
+        document.getElementById("results").innerHTML = html;
+      } catch (err) {
+        document.getElementById("results").innerHTML = "<em>Error fetching results.</em>";
+      }
+    });
+  </script>
+</body>
+</html>
